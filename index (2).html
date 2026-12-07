@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduSmart IA | Leimy Adames y Brayan Acosta</title>
+
+<!-- =====================================================
+     PARTE 1: ESTILOS (CSS)
+     Solo cambian el aspecto: colores, tamaños y espacios.
+     ===================================================== -->
+<style>
+  body { font-family: Arial, sans-serif; background: #f3f5f8; color: #222; margin: 0; }
+  .contenedor { max-width: 800px; margin: 0 auto; padding: 20px; }
+  .tarjeta { background: white; border: 1px solid #ccc; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+
+  /* Botones de las pestañas */
+  .pestanas button { padding: 10px 16px; border: 1px solid #ccc; background: #eee; cursor: pointer; font-size: 16px; }
+  .pestanas button.activa { background: #2457c5; color: white; }
+
+  /* Botones para elegir entre subir foto o usar cámara */
+  .modos { margin-bottom: 12px; }
+  .modos button { padding: 8px 14px; border: 1px solid #ccc; background: #eee; cursor: pointer; font-size: 15px; }
+  .modos button.activa { background: #2457c5; color: white; }
+
+  /* Video de la cámara */
+  video { width: 100%; max-height: 300px; background: black; }
+
+  /* Formulario */
+  label { display: block; margin-top: 10px; }
+  select { width: 100%; padding: 6px; margin-top: 4px; font-size: 15px; }
+  .boton { margin-top: 16px; padding: 10px 16px; background: #2457c5; color: white; border: 0; border-radius: 6px; font-size: 16px; cursor: pointer; }
+
+  /* Imagen de vista previa y resultados */
+  img { max-width: 100%; max-height: 300px; margin-top: 12px; }
+  .resultado { font-size: 20px; font-weight: bold; margin-top: 12px; }
+  .error { color: #b3382c; }
+
+  /* Para ocultar un panel */
+  .oculto { display: none; }
+
+body {background: #f5f0fc; color:#30243e; font-family: system-ui, sans-serif;}
+.contenedor {max-width: 940px; padding: 24px;}
+.hero {background:linear-gradient(120deg,#43236e,#9365c5); color:white; padding:32px; border-radius:24px; margin-bottom:24px;}
+.hero h1 {font-size:clamp(32px,6vw,54px); margin:12px 0;}
+.hero small {letter-spacing:1px;}
+.pestanas,.modos {display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px;}
+.pestanas button,.modos button {border:1px solid #d9c7ee; border-radius:12px; background:white; color:#573481;}
+.pestanas button.activa,.modos button.activa,.boton {background:#7145a5;color:white;}
+.tarjeta {border:1px solid #e5d9f3; border-radius:20px; padding:24px; box-shadow:0 8px 28px #42236e12;}
+select {box-sizing:border-box; border:1px solid #d9c7ee; border-radius:9px; padding:10px; background:#faf7ff; color:#30243e;}
+label {font-weight:600; margin-top:16px;}
+.resultado:not(:empty) {background:#f1e8fc; padding:16px; border-radius:12px;}
+img,video {border-radius:14px;}
+footer {text-align:center; color:#6c5685; padding:18px; font-size:13px;}
+button:focus-visible,select:focus-visible {outline:3px solid #b88ce7; outline-offset:3px;}
+
+body{background:#fff0f6;color:#54233c}.contenedor{max-width:1050px}.hero{background:linear-gradient(120deg,#a91e62,#dc5996);position:relative;overflow:hidden}.hero p{max-width:65%}.hero-art{float:right;width:190px;height:150px;margin:0 0 10px 15px}.pestanas button,.modos button{border-color:#efb9d2;color:#8b2456}.pestanas button.activa,.modos button.activa,.boton{background:#b52369;color:white}.tarjeta{border-color:#f3c6da;box-shadow:0 8px 28px #a91e6210}.resultado:not(:empty){background:#fff0f6}select,input[type=url]{background:#fff8fb;border:1px solid #eab3ce;color:#54233c;border-radius:10px;padding:10px;box-sizing:border-box;width:100%}footer{color:#8b2456}button:focus-visible,select:focus-visible{outline-color:#e77eaf}.arte{width:100%;height:145px;display:block;background:#fff0f6;border-radius:18px;margin-bottom:18px}.pestanas button{flex:1}.resultado{white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px}.nota{font-size:14px;color:#785065}.conexion{margin-bottom:18px}button:disabled{opacity:.6}@media(max-width:600px){.hero-art{width:100px;height:100px}.hero p{max-width:100%}.contenedor{padding:12px}.tarjeta{padding:16px}}
+
+/* Glassmorphism: rosa, violeta y azul tecnológico */
+body{min-height:100vh;background:radial-gradient(ellipse at 8% 5%,#ff9bdf 0,transparent 42%),radial-gradient(ellipse at 95% 12%,#40cddd 0,transparent 37%),radial-gradient(ellipse at 90% 85%,#7199ff 0,transparent 48%),linear-gradient(135deg,#f9c5ed,#c4a4fa 55%,#a3caff);background-attachment:fixed;color:#292044;}
+.contenedor{max-width:1080px;padding:30px 24px}.hero,.tarjeta,.conexion{background:linear-gradient(135deg,#ffffff85,#ffffff35);border:1px solid #ffffffb0;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 16px 45px #43317d24,inset 0 1px 0 #ffffffa0;border-radius:26px}.hero{color:#292044;padding:36px;}.hero h1{font-size:clamp(36px,7vw,64px);letter-spacing:-2px;color:#542078}.hero small{font-weight:750;letter-spacing:1.5px}.hero-art{width:230px;height:170px;filter:drop-shadow(0 10px 15px #5142a444)}.hero p{line-height:1.6}.pestanas button,.modos button{background:#ffffff65;border:1px solid #ffffffc0;color:#39265f;border-radius:16px;box-shadow:0 5px 15px #44317a15;font-weight:650;padding:13px 16px;transition:transform .18s,box-shadow .18s}.pestanas button.activa,.modos button.activa,.boton{background:linear-gradient(110deg,#a329ba,#d32b91 48%,#4169ce);color:white;border:1px solid #ffffff65;box-shadow:0 7px 20px #7642b43b;border-radius:15px;font-weight:700}.boton:hover,.pestanas button:hover,.modos button:hover{transform:translateY(-2px);box-shadow:0 9px 22px #5335a43b}.tarjeta{padding:28px}.arte{background:linear-gradient(110deg,#f5a5df88,#b5b5ff88,#69d7e888);border:1px solid #ffffff99;height:165px;box-sizing:border-box}select,input[type=url]{background:#ffffffa0;border:1px solid #ffffffdf;color:#292044;border-radius:13px;padding:12px}select:focus,input:focus{outline:2px solid #6258cc}.resultado:not(:empty){background:#ffffff9c;border:1px solid #ffffffc0;border-radius:16px}.nota,footer{color:#44335e}details{margin-top:15px}input[type=file]::file-selector-button{background:#ffffffaa;color:#402b66;border:1px solid white;border-radius:12px;padding:10px;margin-right:10px}h2{color:#43236e}button:focus-visible{outline:3px solid #315fbd} @media(max-width:600px){.contenedor{padding:12px}.hero,.tarjeta{padding:18px}.hero-art{width:115px;height:110px}.pestanas button{flex-basis:100%}.hero h1{letter-spacing:-1px}} 
+</style>
+</head>
+
+<body>
+<div class="contenedor">
+
+  <header class="hero"><svg class="hero-art" viewBox="0 0 320 160" role="img" aria-label="Ilustración educativa"><circle cx="42" cy="35" r="18" fill="#8bdce9"/><circle cx="280" cy="115" r="25" fill="#8bdce9"/><rect x="105" y="38" width="110" height="85" rx="25" fill="#fff"/><rect x="120" y="55" width="80" height="43" rx="15" fill="#b4a2fa"/><circle cx="143" cy="75" r="7" fill="#354d9e"/><circle cx="177" cy="75" r="7" fill="#354d9e"/><path d="M150 89 Q160 97 170 89" fill="none" stroke="#354d9e" stroke-width="3"/><path d="M160 38 V20" stroke="#fff" stroke-width="5"/><circle cx="160" cy="18" r="7" fill="#70d9e8"/></svg><small>SISTEMAS INTELIGENTES APLICADOS A LA EDUCACIÓN · PROYECTO INTEGRADOR</small><h1>EduSmart IA</h1><p>Explora el aprendizaje automático con modelos interactivos y recomendaciones educativas de Gemini.</p><strong>Desarrollado por Leimy Adames y Brayan Acosta</strong></header>
+
+  <!-- =====================================================
+       PARTE 2: PESTAÑAS
+       Dos botones para cambiar entre los dos modelos.
+       ===================================================== -->
+<details class="conexion"><summary>Configurar enlace del servidor ngrok</summary><label>Enlace público actual<input id="url-servidor" type="url" placeholder="https://...ngrok-free.dev"></label><button class="boton" onclick="guardarServidor()">Guardar enlace</button><p id="estado-servidor" class="nota"></p></details><div class="pestanas">
+    <button id="boton-perros" class="activa" onclick="mostrarPanel('perros')">Perros y gatos</button>
+    <button id="boton-estudiante" onclick="mostrarPanel('estudiante')">Adaptabilidad del estudiante</button><button id="boton-aprendo" onclick="mostrarPanel('aprendo')">¿Cómo aprendo?</button>
+  </div>
+
+  <!-- =====================================================
+       PARTE 3: MODELO 1 - PERROS Y GATOS
+       El usuario elige una foto y la página muestra el resultado.
+       ===================================================== -->
+  <div id="panel-perros" class="tarjeta">
+    <svg class="arte" viewBox="0 0 320 160" role="img" aria-label="Ilustración educativa"><circle cx="42" cy="35" r="18" fill="#8bdce9"/><circle cx="280" cy="115" r="25" fill="#8bdce9"/><ellipse cx="105" cy="86" rx="48" ry="43" fill="#dca77d"/><ellipse cx="65" cy="65" rx="17" ry="35" fill="#a96b52"/><ellipse cx="145" cy="65" rx="17" ry="35" fill="#a96b52"/><ellipse cx="105" cy="103" rx="25" ry="18" fill="#fff0df"/><circle cx="90" cy="80" r="5"/><circle cx="120" cy="80" r="5"/><ellipse cx="105" cy="96" rx="8" ry="5"/><path d="M190 70 L190 30 220 52 250 30 250 70" fill="#d990b2"/><ellipse cx="220" cy="85" rx="43" ry="39" fill="#e9a8c6"/><circle cx="205" cy="80" r="5"/><circle cx="235" cy="80" r="5"/><path d="M215 93 L225 93 220 99Z" fill="#8b2456"/><path d="M190 95h-22m22 8h-22m82-8h22m-22 8h22" stroke="#8b2456" stroke-width="2"/></svg><h2>🐾 Reconocimiento de perros y gatos</h2>
+
+    <!-- Dos botones para elegir cómo enviar la imagen -->
+    <div class="modos">
+      <button id="boton-subir" class="activa" onclick="elegirModo('subir')">Subir foto</button>
+      <button id="boton-camara" onclick="elegirModo('camara')">Usar cámara</button>
+    </div>
+
+    <!-- OPCIÓN A: subir una foto.
+         Selector de archivo: cuando se elige una foto se ejecuta analizarFoto() -->
+    <div id="bloque-subir">
+      <input type="file" id="foto" accept="image/*" onchange="analizarFoto()">
+    </div>
+
+    <!-- OPCIÓN B: usar la cámara.
+         El <video> muestra lo que ve la cámara en vivo. -->
+    <div id="bloque-camara" class="oculto">
+      <video id="video" autoplay playsinline muted></video>
+      <br>
+      <button class="boton" onclick="encenderCamara()">Activar cámara</button>
+      <button class="boton" onclick="tomarFoto()">Tomar foto y analizar</button>
+      <p>La cámara solo funciona si la página se abre con https o desde tu propio computador.</p>
+    </div>
+
+    <!-- Aquí se muestra la imagen que se analiza -->
+    <img id="vista-previa" class="oculto" alt="Imagen que se analiza">
+
+    <!-- Aquí se escribe el resultado -->
+    <div id="resultado-perros" class="resultado"></div>
+  </div>
+
+  <!-- =====================================================
+       PARTE 4: MODELO 2 - ADAPTABILIDAD DEL ESTUDIANTE
+       Un formulario con 13 preguntas. Cada select tiene un "name"
+       que coincide con el nombre de la columna del modelo.
+       Lo que se ve (texto) es en español; el "value" es lo que
+       entiende el modelo (no lo cambies).
+       ===================================================== -->
+  <div id="panel-estudiante" class="tarjeta oculto">
+    <svg class="arte" viewBox="0 0 320 160" role="img" aria-label="Ilustración educativa"><circle cx="42" cy="35" r="18" fill="#8bdce9"/><circle cx="280" cy="115" r="25" fill="#8bdce9"/><circle cx="160" cy="45" r="25" fill="#c98b69"/><path d="M135 45 Q125 7 160 12 Q195 12 185 45 L175 30 140 35Z" fill="#63334b"/><rect x="115" y="72" width="90" height="65" rx="25" fill="#d65a94"/><rect x="85" y="85" width="150" height="65" rx="8" fill="#fff" stroke="#b52369" stroke-width="3"/><path d="M160 90v55 M100 103h45m-45 12h45m30-12h45m-45 12h45" stroke="#e6a1c2" stroke-width="4"/></svg><h2>🎓 Adaptabilidad del estudiante</h2>
+
+    <label>Género
+      <select id="Gender">
+        <option value="Boy">Niño / hombre</option>
+        <option value="Girl">Niña / mujer</option>
+      </select>
+    </label>
+
+    <label>Rango de edad
+      <select id="Age">
+        <option value="1-5">1 a 5 años</option>
+        <option value="6-10">6 a 10 años</option>
+        <option value="11-15">11 a 15 años</option>
+        <option value="16-20">16 a 20 años</option>
+        <option value="21-25">21 a 25 años</option>
+        <option value="26-30">26 a 30 años</option>
+      </select>
+    </label>
+
+    <label>Nivel educativo
+      <select id="Education Level">
+        <option value="School">Escuela</option>
+        <option value="College">Colegio</option>
+        <option value="University">Universidad</option>
+      </select>
+    </label>
+
+    <label>Tipo de institución
+      <select id="Institution Type">
+        <option value="Government">Pública</option>
+        <option value="Non Government">Privada</option>
+      </select>
+    </label>
+
+    <label>Estudia informática
+      <select id="IT Student">
+        <option value="Yes">Sí</option>
+        <option value="No">No</option>
+      </select>
+    </label>
+
+    <label>Vive en la ciudad
+      <select id="Location">
+        <option value="Yes">Sí</option>
+        <option value="No">No</option>
+      </select>
+    </label>
+
+    <label>Cortes de electricidad
+      <select id="Load-shedding">
+        <option value="Low">Pocos</option>
+        <option value="High">Muchos</option>
+      </select>
+    </label>
+
+    <label>Situación económica
+      <select id="Financial Condition">
+        <option value="Poor">Baja</option>
+        <option value="Mid">Media</option>
+        <option value="Rich">Alta</option>
+      </select>
+    </label>
+
+    <label>Tipo de internet
+      <select id="Internet Type">
+        <option value="Wifi">Wi-Fi</option>
+        <option value="Mobile Data">Datos móviles</option>
+      </select>
+    </label>
+
+    <label>Tipo de red
+      <select id="Network Type">
+        <option value="2G">2G</option>
+        <option value="3G">3G</option>
+        <option value="4G">4G</option>
+      </select>
+    </label>
+
+    <label>Horas de clase al día
+      <select id="Class Duration">
+        <option value="0">Ninguna</option>
+        <option value="1-3">1 a 3 horas</option>
+        <option value="3-6">3 a 6 horas</option>
+      </select>
+    </label>
+
+    <label>La institución tiene plataforma virtual (LMS)
+      <select id="Self Lms">
+        <option value="Yes">Sí</option>
+        <option value="No">No</option>
+      </select>
+    </label>
+
+    <label>Dispositivo principal
+      <select id="Device">
+        <option value="Computer">Computadora</option>
+        <option value="Tab">Tableta</option>
+        <option value="Mobile">Celular</option>
+      </select>
+    </label>
+
+    <!-- Al pulsar este botón se ejecuta evaluarEstudiante() -->
+    <button class="boton" onclick="evaluarEstudiante()">Evaluar adaptabilidad</button>
+
+    <!-- Aquí se escribe el resultado -->
+    <div id="resultado-estudiante" class="resultado"></div>
+  </div>
+
+<section id="panel-aprendo" class="tarjeta oculto"><svg class="arte" viewBox="0 0 320 160" role="img" aria-label="Ilustración educativa"><circle cx="42" cy="35" r="18" fill="#8bdce9"/><circle cx="280" cy="115" r="25" fill="#8bdce9"/><rect x="105" y="38" width="110" height="85" rx="25" fill="#fff"/><rect x="120" y="55" width="80" height="43" rx="15" fill="#b4a2fa"/><circle cx="143" cy="75" r="7" fill="#354d9e"/><circle cx="177" cy="75" r="7" fill="#354d9e"/><path d="M150 89 Q160 97 170 89" fill="none" stroke="#354d9e" stroke-width="3"/><path d="M160 38 V20" stroke="#fff" stroke-width="5"/><circle cx="160" cy="18" r="7" fill="#70d9e8"/></svg><h2>¿Cómo aprendo? · Gemini + SBC</h2><p>Explora tus preferencias de estudio y recibe sugerencias personalizadas. No es un diagnóstico de estilos de aprendizaje.</p><form id="form-aprendo"><label>1. ¿Cómo prefieres conocer un tema nuevo?<select class="preferencia" required><option value="">Selecciona una respuesta</option><option value="V">Ver imágenes y diagramas</option><option value="A">Escuchar una explicación</option></select></label><label>2. ¿Cómo recuerdas mejor la información?<select class="preferencia" required><option value="">Selecciona una respuesta</option><option value="V">Con esquemas y colores</option><option value="A">Repitiendo en voz alta</option></select></label><label>3. ¿Qué recurso prefieres?<select class="preferencia" required><option value="">Selecciona una respuesta</option><option value="V">Infografías</option><option value="A">Audios o podcasts</option></select></label><label>4. ¿Cómo repasas una clase?<select class="preferencia" required><option value="">Selecciona una respuesta</option><option value="V">Leyendo apuntes ilustrados</option><option value="A">Escuchando o explicando el tema</option></select></label><label>5. ¿Qué haces cuando no comprendes?<select class="preferencia" required><option value="">Selecciona una respuesta</option><option value="V">Busco un ejemplo visual</option><option value="A">Pido una explicación oral</option></select></label><label>Edad<select id="edad-rec"><option value="1-5">1-5 años</option><option value="6-10">6-10 años</option><option value="11-15">11-15 años</option><option value="16-20">16-20 años</option><option value="21-25">21-25 años</option><option value="26-30">26-30 años</option></select></label><label>Nivel de adaptabilidad<select id="nivel-rec"><option value="">Selecciona o realiza la evaluación anterior</option><option value="Low">Baja</option><option value="Moderate">Moderada</option><option value="High">Alta</option></select></label><button class="boton" type="submit">Obtener recomendación con IA</button></form><div id="resultado-rec" class="resultado" aria-live="polite"></div><details><summary>Ver prompt generado por el SBC</summary><pre id="prompt-rec" style="white-space:pre-wrap"></pre></details></section></div>
+
+<!-- =====================================================
+     PARTE 5: PROGRAMA (JavaScript)
+     Aquí está la lógica: qué pasa cuando el usuario hace algo.
+     ===================================================== -->
+<script>
+
+// ---------------------------------------------------------
+// 5.1 DIRECCIÓN DEL SERVIDOR
+// Pega aquí el enlace que te dio ngrok en Colab (entre las comillas),
+// por ejemplo: "https://algo-raro.ngrok-free.dev"
+// IMPORTANTE: sin "/" al final.
+//
+// ¿CÓMO SABE ESTA PÁGINA A DÓNDE LLAMAR?
+// Esta página NO conoce Flask ni Colab. Solo conoce una dirección web:
+//
+//    https://tu-enlace.ngrok-free.dev/api/perros-gatos
+//    └──────────── SERVIDOR ─────────┘└──── RUTA ─────┘
+//
+//  - SERVIDOR: la dirección del "restaurante" (el enlace de ngrok).
+//  - RUTA: el "plato" que pedimos. Debe ser IGUAL a la ruta escrita
+//    en el cuaderno de Colab, en el @app.post('...') de cada función.
+//
+// El recorrido de un pedido es:
+//    esta página -> ngrok -> Flask (en Colab) -> modelo
+//    y la respuesta regresa por el mismo camino.
+//
+// Para que todo funcione, estas cosas deben coincidir en los dos archivos:
+//    Aquí (index.html)                    | En el cuaderno de Colab
+//    -------------------------------------|---------------------------------
+//    SERVIDOR + "/api/perros-gatos"       | @app.post('/api/perros-gatos')
+//    SERVIDOR + "/api/adaptabilidad"      | @app.post('/api/adaptabilidad')
+//    paquete.append("imagen", ...)        | request.files['imagen']
+//    method: "POST"                       | @app.post (post = enviar datos)
+//    nombres de las 13 preguntas          | lista COLUMNAS
+//
+// Si cambias uno de estos nombres en un archivo y no en el otro,
+// el servidor responde con un error porque no encuentra "ese plato".
+// ---------------------------------------------------------
+let SERVIDOR = "https://goliath-moonstone-cleat.ngrok-free.dev";
+
+// Este encabezado evita que ngrok muestre una pantalla de aviso
+// que bloquearía las respuestas del servidor.
+try { SERVIDOR = localStorage.getItem('edusmart-servidor') || SERVIDOR; } catch(e) {} 
+document.getElementById('url-servidor').value = SERVIDOR;
+function guardarServidor(){try{const u=new URL(document.getElementById('url-servidor').value.trim());if(u.protocol!=='https:'||!/(^|\.)ngrok(-free)?\.(dev|app|io)$/.test(u.hostname))throw Error();SERVIDOR=u.origin;try{localStorage.setItem('edusmart-servidor',SERVIDOR)}catch(e){}document.getElementById('estado-servidor').textContent='Enlace actualizado.';}catch(e){document.getElementById('estado-servidor').textContent='Introduce un enlace HTTPS válido de ngrok.';}}
+const ENCABEZADO_NGROK = { "ngrok-skip-browser-warning": "true" };
+
+
+// ---------------------------------------------------------
+// 5.2 CAMBIAR DE PESTAÑA
+// Muestra un panel y oculta el otro.
+// ---------------------------------------------------------
+function mostrarPanel(nombre) {
+  document.getElementById("panel-aprendo").classList.add("oculto");
+  document.getElementById("boton-aprendo").classList.remove("activa");
+  document.getElementById("panel-perros").classList.add("oculto");
+  document.getElementById("panel-estudiante").classList.add("oculto");
+  document.getElementById("boton-perros").classList.remove("activa");
+  document.getElementById("boton-estudiante").classList.remove("activa");
+
+  // Mostrar solo el panel elegido y marcar su botón
+  document.getElementById("panel-" + nombre).classList.remove("oculto");
+  document.getElementById("boton-" + nombre).classList.add("activa");
+
+  // Si salimos de la pestaña de perros y gatos, apagamos la cámara
+  apagarCamara();
+}
+
+
+// ---------------------------------------------------------
+// 5.3 MODELO 1: PERROS Y GATOS
+// Hay dos formas de obtener la imagen: subir una foto o usar la cámara.
+// Las dos terminan llamando a la misma función: enviarImagen()
+// ---------------------------------------------------------
+
+// ----- Elegir entre "Subir foto" y "Usar cámara" -----
+function elegirModo(modo) {
+  // Ocultar los dos bloques y quitar el color a los dos botones
+  document.getElementById("bloque-subir").classList.add("oculto");
+  document.getElementById("bloque-camara").classList.add("oculto");
+  document.getElementById("boton-subir").classList.remove("activa");
+  document.getElementById("boton-camara").classList.remove("activa");
+
+  // Mostrar solo el bloque elegido y marcar su botón
+  document.getElementById("bloque-" + modo).classList.remove("oculto");
+  document.getElementById("boton-" + modo).classList.add("activa");
+
+  // Si volvemos a "Subir foto", apagamos la cámara
+  if (modo === "subir") apagarCamara();
+}
+
+// ----- OPCIÓN A: subir una foto -----
+function analizarFoto() {
+  // Tomar el archivo que eligió el usuario
+  const archivo = document.getElementById("foto").files[0];
+  if (!archivo) return;   // si no eligió nada, no hacemos nada
+
+  enviarImagen(archivo);
+}
+
+// ----- OPCIÓN B: usar la cámara -----
+let flujoCamara = null;   // aquí se guarda la cámara mientras está encendida
+
+// Encender la cámara y mostrarla en el <video>
+async function encenderCamara() {
+  try {
+    flujoCamara = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    document.getElementById("video").srcObject = flujoCamara;
+  } catch (error) {
+    // Pasa si el usuario niega el permiso o si la página no usa https
+    document.getElementById("resultado-perros").textContent = "No se pudo abrir la cámara. Permite el acceso en el navegador o usa la opción Subir foto.";
+  }
+}
+
+// Apagar la cámara (para que se apague la luz de la cámara)
+function apagarCamara() {
+  if (flujoCamara) {
+    flujoCamara.getTracks().forEach(pista => pista.stop());
+    flujoCamara = null;
+  }
+  document.getElementById("video").srcObject = null;
+}
+
+// Tomar una "captura" de lo que ve la cámara y analizarla
+function tomarFoto() {
+  const video = document.getElementById("video");
+  if (!flujoCamara) return;   // si la cámara no está encendida, no hacemos nada
+
+  // Paso 1: dibujar el cuadro actual del video en un canvas (un "lienzo")
+  const lienzo = document.createElement("canvas");
+  lienzo.width = video.videoWidth;
+  lienzo.height = video.videoHeight;
+  lienzo.getContext("2d").drawImage(video, 0, 0);
+
+  // Paso 2: convertir el lienzo en una imagen (JPG) y enviarla
+  lienzo.toBlob(imagen => enviarImagen(imagen), "image/jpeg", 0.9);
+}
+
+// ----- Enviar la imagen al servidor (la usan las dos opciones) -----
+async function enviarImagen(imagen) {
+  const cajaResultado = document.getElementById("resultado-perros");
+
+  // Paso 1: mostrar la imagen en pantalla
+  const vistaPrevia = document.getElementById("vista-previa");
+  vistaPrevia.src = URL.createObjectURL(imagen);
+  vistaPrevia.classList.remove("oculto");
+  cajaResultado.textContent = "Analizando...";
+
+  // Paso 2: preparar el paquete que se envía.
+  // La imagen va con la etiqueta "imagen": el servidor la busca con ese mismo
+  // nombre en el cuaderno (request.files['imagen']). Si no coinciden, no la encuentra.
+  const paquete = new FormData();
+  paquete.append("imagen", imagen, "foto.jpg");
+
+  try {
+    // Paso 3: enviar la imagen al servidor y esperar la respuesta.
+    // fetch(...) es la instrucción que "llama" al servidor.
+    //  - Dirección: SERVIDOR + ruta  (la ruta debe existir en Flask como
+    //    @app.post('/api/perros-gatos'))
+    //  - method "POST": estamos ENVIANDO datos (la imagen), no solo pidiendo información.
+    const respuesta = await fetch(SERVIDOR + "/api/perros-gatos", {
+      method: "POST",
+      body: paquete,
+      headers: ENCABEZADO_NGROK
+    });
+    // La respuesta del servidor llega en formato JSON. Sus nombres (etiqueta,
+    // confianza, prob_perro...) son los que escribe jsonify(...) en el cuaderno.
+    if (!respuesta.ok) throw new Error("Error del servidor: " + respuesta.status);
+    const datos = await respuesta.json();
+
+    // Paso 4: escribir el resultado
+    const animal = datos.etiqueta === "perro" ? "🐶 Perro" : "🐱 Gato";
+    const porcentaje = (datos.confianza * 100).toFixed(1);
+    cajaResultado.textContent = animal + " (" + porcentaje + " % de confianza)";
+    cajaResultado.classList.remove("error");
+
+  } catch (error) {
+    // Si algo falla (servidor apagado, enlace incorrecto...) avisamos
+    cajaResultado.textContent = "No se pudo conectar con el servidor. Revisa que Colab siga ejecutándose y que el enlace sea el actual.";
+    cajaResultado.classList.add("error");
+  }
+}
+
+
+// ---------------------------------------------------------
+// 5.4 MODELO 2: ADAPTABILIDAD DEL ESTUDIANTE
+// Pasos: leer las respuestas -> enviarlas al servidor -> mostrar la respuesta
+// ---------------------------------------------------------
+
+// Lista con los "id" de las 13 preguntas (los mismos que usa el modelo).
+// Deben ser IGUALES a los nombres de la lista COLUMNAS del cuaderno de Colab.
+const PREGUNTAS = [
+  "Gender", "Age", "Education Level", "Institution Type",
+  "IT Student", "Location", "Load-shedding", "Financial Condition",
+  "Internet Type", "Network Type", "Class Duration", "Self Lms", "Device"
+];
+
+// Traducción del resultado del modelo al español
+const NIVELES = { "High": "Alta", "Moderate": "Moderada", "Low": "Baja" };
+
+async function evaluarEstudiante() {
+  const cajaResultado = document.getElementById("resultado-estudiante");
+  cajaResultado.textContent = "Evaluando...";
+
+  // Paso 1: leer la respuesta elegida en cada pregunta
+  // y guardarla en un objeto, por ejemplo: { Gender: "Boy", Age: "26-30", ... }
+  const respuestas = {};
+  for (const pregunta of PREGUNTAS) {
+    respuestas[pregunta] = document.getElementById(pregunta).value;
+  }
+
+  try {
+    // Paso 2: enviar las respuestas al servidor en formato JSON.
+    // La ruta debe existir en Flask como @app.post('/api/adaptabilidad').
+    // En el cuaderno, request.get_json() recibe justo este paquete JSON.
+    const respuesta = await fetch(SERVIDOR + "/api/adaptabilidad", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...ENCABEZADO_NGROK },
+      body: JSON.stringify(respuestas)
+    });
+    // Los nombres que llegan (nivel, probabilidades...) son los que escribe
+    // jsonify(...) en la ruta /api/adaptabilidad del cuaderno.
+    if (!respuesta.ok) throw new Error("Error del servidor: " + respuesta.status);
+    const datos = await respuesta.json();
+
+    // Paso 3: escribir el nivel y la probabilidad de cada nivel
+    document.getElementById("nivel-rec").value = datos.nivel;
+    document.getElementById("edad-rec").value = respuestas.Age;
+    let texto = "Adaptabilidad: " + NIVELES[datos.nivel];
+    for (const p of datos.probabilidades) {
+      texto += "\n" + NIVELES[p.nivel] + ": " + (p.prob * 100).toFixed(1) + " %";
+    }
+    cajaResultado.style.whiteSpace = "pre-line";   // respeta los saltos de línea
+    cajaResultado.textContent = texto;
+    cajaResultado.classList.remove("error");
+
+  } catch (error) {
+    cajaResultado.textContent = "No se pudo conectar con el servidor. Revisa que Colab siga ejecutándose y que el enlace sea el actual.";
+    cajaResultado.classList.add("error");
+  }
+}
+document.getElementById('form-aprendo').addEventListener('submit',async function(e){e.preventDefault();const out=document.getElementById('resultado-rec'),btn=this.querySelector('button'),nivel=document.getElementById('nivel-rec').value; if(!nivel){out.textContent='Selecciona tu nivel de adaptabilidad o realiza la evaluación anterior.';return;}btn.disabled=true;out.textContent='Generando recomendación...';document.getElementById('prompt-rec').textContent='';try{const r=await fetch(SERVIDOR+'/api/recomendacion',{method:'POST',headers:{'Content-Type':'application/json',...ENCABEZADO_NGROK},body:JSON.stringify({respuestas:[...document.querySelectorAll('.preferencia')].map(x=>x.value),nivel,edad:document.getElementById('edad-rec').value})});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();out.textContent='Preferencia: '+d.estilo+'\n\n'+d.recomendacion;document.getElementById('prompt-rec').textContent=d.prompt||'';}catch(e){out.textContent='No se pudo obtener la recomendación. Revisa el enlace de ngrok y que Flask esté activo.';}finally{btn.disabled=false;}});
+</script>
+<footer>Universidad Tecnológica de Panamá · EduSmart IA · Leimy Adames y Brayan Acosta<br>Demostración académica. Utiliza datos ficticios; las predicciones pueden contener errores.</footer></body>
+</html>
